@@ -1,0 +1,14 @@
+node_modules
+dist
+.data
+.env
+.env.local
+.env.neon
+.neon
+*.log
+.DS_Store
+apps/web/dist
+apps/api/dist
+packages/*/dist
+.neon
+.env.neon

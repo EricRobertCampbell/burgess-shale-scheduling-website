@@ -1,0 +1,58 @@
+services:
+  - type: web
+    name: burgess-shale-schedule
+    runtime: node
+    region: oregon
+    plan: starter
+    buildCommand: corepack enable && pnpm install && pnpm --filter shared build && pnpm --filter calendar build && pnpm --filter web build && pnpm --filter api build
+    startCommand: corepack enable && pnpm --filter api start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CHECKFRONT_HOST
+        sync: false
+      - key: CHECKFRONT_API_KEY
+        sync: false
+      - key: CHECKFRONT_API_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
+  - type: cron
+    name: burgess-shale-daily
+    runtime: node
+    region: oregon
+    schedule: "0 14 * * *"
+    buildCommand: corepack enable && pnpm install && pnpm --filter shared build && pnpm --filter api build
+    startCommand: corepack enable && pnpm --filter api daily
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: CHECKFRONT_HOST
+        sync: false
+      - key: CHECKFRONT_API_KEY
+        sync: false
+      - key: CHECKFRONT_API_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: APP_URL
+        sync: false

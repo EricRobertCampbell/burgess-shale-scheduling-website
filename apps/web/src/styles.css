@@ -1,0 +1,141 @@
+:root {
+  color: #12355b;
+  background: #eaf2fb;
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  line-height: 1.45;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+}
+
+a { color: #1d4f91; }
+
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.topbar {
+  background: #12355b;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 1.25rem;
+}
+
+.topbar a, .topbar button.linkish {
+  color: white;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  align-items: center;
+}
+
+.main {
+  padding: 1.25rem;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.card {
+  background: white;
+  border: 1px solid #c5d5ea;
+  border-radius: 0.8rem;
+  padding: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.hero {
+  background: linear-gradient(135deg, #12355b, #1d4f91);
+  color: white;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+form, .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+input, select, button, textarea {
+  font: inherit;
+}
+
+input, select, textarea {
+  border: 1px solid #9bb6d6;
+  border-radius: 0.45rem;
+  padding: 0.45rem 0.6rem;
+}
+
+button, .button {
+  background: #1d4f91;
+  color: white;
+  border: none;
+  border-radius: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #d7e8fb;
+  color: #12355b;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 0.45rem;
+  border-bottom: 1px solid #d7e8fb;
+}
+
+.muted { color: #4d6d8f; }
+.error { color: #9d2b2b; }
+.warning {
+  background: #f8ebbe;
+  border: 1px solid #e0b43a;
+  padding: 0.7rem;
+  border-radius: 0.5rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.badge {
+  display: inline-block;
+  background: #d7e8fb;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8rem;
+}

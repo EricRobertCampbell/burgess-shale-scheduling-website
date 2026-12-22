@@ -1,5 +1,10 @@
 import { env } from "./env.js";
 
+export type CheckfrontGuest = {
+  name: string;
+  email: string;
+};
+
 export type CheckfrontHike = {
   code: string;
   title: string;
@@ -8,6 +13,7 @@ export type CheckfrontHike = {
   endAt: Date;
   location: string;
   guestCount: number;
+  guests: CheckfrontGuest[];
   status: string;
 };
 
@@ -39,6 +45,17 @@ function hikeMeta(name: string): { hikeType: string; location: string; hours: nu
   };
 }
 
+const GUEST_FIRST = ["Avery", "Blake", "Casey", "Drew", "Ellis", "Finley", "Gray", "Harper"];
+const GUEST_LAST = ["Nguyen", "Patel", "Singh", "Chen", "Garcia", "Brown", "Khan", "Lee"];
+
+function stubGuests(index: number, count: number): CheckfrontGuest[] {
+  return Array.from({ length: count }, (_, offset) => {
+    const name = `${GUEST_FIRST[(index + offset) % GUEST_FIRST.length]} ${GUEST_LAST[(index * 3 + offset) % GUEST_LAST.length]}`;
+    const email = `${name.toLowerCase().replaceAll(" ", ".")}.${index}@example.com`;
+    return { name, email };
+  });
+}
+
 function stubHikes(from: Date, to: Date): CheckfrontHike[] {
   const hikes: CheckfrontHike[] = [];
   const cursor = new Date(from);
@@ -55,6 +72,7 @@ function stubHikes(from: Date, to: Date): CheckfrontHike[] {
         startAt.setHours(title.includes("Walcott") ? 7 : 8, title.includes("Walcott") ? 0 : 45, 0, 0);
         const endAt = new Date(startAt.getTime() + meta.hours * 60 * 60 * 1000);
         const code = `STUB-${cursor.toISOString().slice(0, 10)}-${index}`;
+        const guests = stubGuests(index, 2 + (index % 3));
         hikes.push({
           code,
           title,
@@ -62,7 +80,8 @@ function stubHikes(from: Date, to: Date): CheckfrontHike[] {
           startAt,
           endAt,
           location: meta.location,
-          guestCount: 6 + (index % 7),
+          guestCount: guests.length,
+          guests,
           status: "scheduled",
         });
         index += 1;
@@ -82,6 +101,15 @@ type CheckfrontBooking = {
   end_date?: string | number;
   qty?: number;
   item_qty?: number;
+  customer_name?: string;
+  customer_email?: string;
+  email?: string;
+  customer?: {
+    name?: string;
+    email?: string;
+    customer_name?: string;
+    customer_email?: string;
+  };
 };
 
 function parseCheckfrontDate(value: string | number | undefined, fallback: Date): Date {
@@ -129,6 +157,7 @@ async function fetchLiveHikes(from: Date, to: Date): Promise<CheckfrontHike[]> {
         booking.end_date,
         new Date(startAt.getTime() + meta.hours * 60 * 60 * 1000),
       );
+      const guests = guestsFromBooking(booking);
       return {
         code: booking.code!,
         title,
@@ -136,10 +165,18 @@ async function fetchLiveHikes(from: Date, to: Date): Promise<CheckfrontHike[]> {
         startAt,
         endAt,
         location: meta.location,
-        guestCount: booking.qty ?? booking.item_qty ?? 0,
+        guestCount: guests.length || booking.qty || booking.item_qty || 0,
+        guests,
         status: booking.status_name ?? "scheduled",
       };
     });
+}
+
+function guestsFromBooking(booking: CheckfrontBooking): CheckfrontGuest[] {
+  const name = booking.customer?.name ?? booking.customer?.customer_name ?? booking.customer_name ?? "";
+  const email = booking.customer?.email ?? booking.customer?.customer_email ?? booking.customer_email ?? booking.email ?? "";
+  if (!name && !email) return [];
+  return [{ name: name || email, email: email || "" }];
 }
 
 export function createCheckfrontClient(): CheckfrontClient {

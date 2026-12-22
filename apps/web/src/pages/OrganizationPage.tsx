@@ -6,7 +6,7 @@ import {
   type HikeSummary,
   type PublicUser,
 } from "@burgess/shared";
-import { api } from "../api";
+import { api, upload } from "../api";
 
 type AssignmentRow = {
   id: string;
@@ -24,6 +24,8 @@ export function OrganizationPage() {
   const [role, setRole] = useState<AssignmentRole>("main_leader");
   const [warning, setWarning] = useState<string[]>([]);
   const [error, setError] = useState("");
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [pdfResult, setPdfResult] = useState("");
 
   async function load() {
     const data = await api<{
@@ -124,6 +126,51 @@ export function OrganizationPage() {
           ) : null}
           {error ? <p className="error">{error}</p> : null}
           <button type="submit">Assign</button>
+        </form>
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (!pdfFile) return;
+            setError("");
+            setPdfResult("");
+            try {
+              const result = await upload<{
+                assigned: string[];
+                skipped: string[];
+                warnings: string[];
+              }>("/api/organization/assignments/pdf", pdfFile);
+              setPdfResult(
+                [
+                  result.assigned.length ? `Assigned: ${result.assigned.join("; ")}` : "No new assignments.",
+                  result.skipped.length ? `Skipped: ${result.skipped.join("; ")}` : "",
+                  result.warnings.length ? `Warnings: ${result.warnings.join("; ")}` : "",
+                ]
+                  .filter(Boolean)
+                  .join(" "),
+              );
+              setPdfFile(null);
+              await load();
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "Could not read the PDF");
+            }
+          }}
+        >
+          <label>
+            Assignment PDF
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              onChange={(event) => setPdfFile(event.target.files?.[0] ?? null)}
+            />
+          </label>
+          <p className="muted">
+            The PDF should name each hike number and the Main Leader, Tail Guide, or
+            Volunteer Tail Guide. Names or emails must match the roster.
+          </p>
+          <button type="submit" disabled={!pdfFile}>
+            Upload and assign
+          </button>
+          {pdfResult ? <p>{pdfResult}</p> : null}
         </form>
       </section>
       <section className="card">

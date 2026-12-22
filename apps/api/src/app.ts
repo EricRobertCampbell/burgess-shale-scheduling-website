@@ -274,6 +274,77 @@ app.post("/api/organization/assignments", requireRole("organizer", "admin"), asy
   return c.json({ ok: true, warning });
 });
 
+app.post("/api/organization/assignments/pdf", requireRole("organizer", "admin"), async (c) => {
+  const actor = c.get("user");
+  const body = await c.req.parseBody();
+  const file = body.file;
+  if (!(file instanceof File)) return c.json({ error: "Choose a PDF file" }, 400);
+  if (file.type && file.type !== "application/pdf") {
+    return c.json({ error: "Upload a PDF" }, 400);
+  }
+  const { extractText, getDocumentProxy } = await import("unpdf");
+  const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
+  const extracted = await extractText(pdf, { mergePages: true });
+  const text = Array.isArray(extracted.text) ? extracted.text.join("\n") : extracted.text;
+  const { parseRoleAssignments } = await import("./pdfRoles.js");
+  const lines = parseRoleAssignments(text);
+  if (lines.length === 0) {
+    return c.json({
+      error: "No role assignments were found. Include a hike number and Main Leader, Tail Guide, or Volunteer Tail Guide.",
+    }, 400);
+  }
+
+  const db = await getDb();
+  const people = await db.select().from(users);
+  const hikeRows = await db.select().from(hikes);
+  const assigned: string[] = [];
+  const skipped: string[] = [];
+  const warnings: string[] = [];
+
+  for (const line of lines) {
+    const needle = line.person.toLowerCase();
+    const person = people.find(
+      (row) =>
+        row.email.toLowerCase() === needle ||
+        row.name.toLowerCase() === needle ||
+        needle.includes(row.email.toLowerCase()) ||
+        needle.includes(row.name.toLowerCase()),
+    );
+    const hike = hikeRows.find((row) => row.eventNumber === line.eventNumber);
+    if (!person || !hike) {
+      skipped.push(`${line.person} on hike #${line.eventNumber}`);
+      continue;
+    }
+    const existing = await db
+      .select()
+      .from(assignments)
+      .where(eq(assignments.hikeId, hike.id));
+    if (existing.some((row) => row.userId === person.id)) {
+      skipped.push(`${person.name} is already on hike #${hike.eventNumber}`);
+      continue;
+    }
+    if (line.role === "main_leader" && existing.some((row) => row.role === "main_leader")) {
+      skipped.push(`Hike #${hike.eventNumber} already has a Main Leader`);
+      continue;
+    }
+    const warning = await assignmentWarnings(person.id, hike.id);
+    if (warning.reasons.length > 0) warnings.push(`${person.name}: ${warning.reasons.join(" ")}`);
+    await db.insert(assignments).values({
+      hikeId: hike.id,
+      userId: person.id,
+      role: line.role,
+    });
+    await recordChange(
+      person.id,
+      `${actor.name} assigned you as ${line.role.replaceAll("_", " ")} on hike #${hike.eventNumber} (${hike.title}) from a PDF.`,
+      hike.id,
+    );
+    assigned.push(`${person.name} · ${line.role.replaceAll("_", " ")} · hike #${hike.eventNumber}`);
+  }
+
+  return c.json({ assigned, skipped, warnings });
+});
+
 app.delete("/api/organization/assignments/:id", requireRole("organizer", "admin"), async (c) => {
   const actor = c.get("user");
   const db = await getDb();

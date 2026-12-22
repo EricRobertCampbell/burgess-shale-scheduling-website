@@ -15,6 +15,7 @@ import { getDb } from "./db/client.js";
 import {
   assignments,
   availability,
+  guests,
   hikes,
   notifications,
   scheduleChanges,
@@ -77,27 +78,38 @@ export async function syncCheckfrontHikes(): Promise<number> {
   for (const item of remote) {
     const current = byCode.get(item.code);
     if (!current) {
-      await db.insert(hikes).values({
-        eventNumber: nextNumber,
-        checkfrontCode: item.code,
-        title: item.title,
-        hikeType: item.hikeType,
-        startAt: item.startAt,
-        endAt: item.endAt,
-        location: item.location,
-        guestCount: item.guestCount,
-        status: item.status,
-      });
+      const [created] = await db
+        .insert(hikes)
+        .values({
+          eventNumber: nextNumber,
+          checkfrontCode: item.code,
+          title: item.title,
+          hikeType: item.hikeType,
+          startAt: item.startAt,
+          endAt: item.endAt,
+          location: item.location,
+          guestCount: item.guestCount,
+          status: item.status,
+        })
+        .returning();
+      if (created) await replaceGuests(created.id, item.guests);
       nextNumber += 1;
       changed += 1;
       continue;
     }
+    const existingGuests = await db.select().from(guests).where(eq(guests.hikeId, current.id));
+    const guestSignature = item.guests.map((guest) => `${guest.name}|${guest.email}`).join("\n");
+    const storedSignature = existingGuests.map((guest) => `${guest.name}|${guest.email}`).join("\n");
     const same =
       current.title === item.title &&
       current.startAt.getTime() === item.startAt.getTime() &&
       current.endAt.getTime() === item.endAt.getTime() &&
       current.location === item.location &&
-      current.guestCount === item.guestCount;
+      current.guestCount === item.guestCount &&
+      guestSignature === storedSignature;
+    if (guestSignature !== storedSignature) {
+      await replaceGuests(current.id, item.guests);
+    }
     if (!same) {
       await db
         .update(hikes)
@@ -127,6 +139,13 @@ export async function syncCheckfrontHikes(): Promise<number> {
     }
   }
   return changed;
+}
+
+async function replaceGuests(hikeId: string, rows: { name: string; email: string }[]) {
+  const db = await getDb();
+  await db.delete(guests).where(eq(guests.hikeId, hikeId));
+  if (rows.length === 0) return;
+  await db.insert(guests).values(rows.map((guest) => ({ hikeId, name: guest.name, email: guest.email })));
 }
 
 export async function calendarForUser(
@@ -223,14 +242,17 @@ export async function getHikeByEventNumber(
   const db = await getDb();
   const [hike] = await db.select().from(hikes).where(eq(hikes.eventNumber, eventNumber));
   if (!hike) return null;
-  const assigned = await db
-    .select({
-      assignment: assignments,
-      user: users,
-    })
-    .from(assignments)
-    .innerJoin(users, eq(assignments.userId, users.id))
-    .where(eq(assignments.hikeId, hike.id));
+  const [assigned, hikeGuests] = await Promise.all([
+    db
+      .select({
+        assignment: assignments,
+        user: users,
+      })
+      .from(assignments)
+      .innerJoin(users, eq(assignments.userId, users.id))
+      .where(eq(assignments.hikeId, hike.id)),
+    db.select().from(guests).where(eq(guests.hikeId, hike.id)),
+  ]);
 
   const allowed =
     user.role === "admin" ||
@@ -248,6 +270,7 @@ export async function getHikeByEventNumber(
       userName: row.user.name,
       role: row.assignment.role as AssignmentRole,
     })),
+    guests: hikeGuests.map((guest) => ({ name: guest.name, email: guest.email })),
   };
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import type { HikeSummary, PublicUser } from "@burgess/shared";
 import { api } from "../api";
 
@@ -7,6 +7,7 @@ export function CalendarsPage() {
   const [people, setPeople] = useState<PublicUser[]>([]);
   const [unassigned, setUnassigned] = useState<HikeSummary[]>([]);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     api<{ people: PublicUser[]; unassigned: HikeSummary[] }>("/api/calendars")
@@ -35,7 +36,13 @@ export function CalendarsPage() {
             {people.map((person) => (
               <tr key={person.id}>
                 <td>
-                  <Link to={`/calendars/${person.id}`}>{person.name}</Link>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => navigate(`/calendars/${person.id}`)}
+                  >
+                    {person.name}
+                  </button>
                 </td>
                 <td>{person.role}</td>
                 <td>{person.organization}</td>
@@ -50,9 +57,13 @@ export function CalendarsPage() {
         <ul>
           {unassigned.map((hike) => (
             <li key={hike.id}>
-              <Link to={`/calendar/${hike.eventNumber}`}>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => navigate(`/calendar/${hike.eventNumber}`)}
+              >
                 #{hike.eventNumber} {hike.title}
-              </Link>{" "}
+              </button>{" "}
               · {new Date(hike.startAt).toLocaleString("en-CA")} · {hike.guestCount} guests
             </li>
           ))}

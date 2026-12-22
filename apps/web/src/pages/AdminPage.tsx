@@ -67,11 +67,7 @@ export function AdminPage() {
           </label>
           <button type="submit">Send invite</button>
         </form>
-        {inviteUrl ? (
-          <p>
-            Invite link: <a href={inviteUrl}>{inviteUrl}</a>
-          </p>
-        ) : null}
+        {inviteUrl ? <p>Invite link: {inviteUrl}</p> : null}
         {error ? <p className="error">{error}</p> : null}
         <button
           type="button"

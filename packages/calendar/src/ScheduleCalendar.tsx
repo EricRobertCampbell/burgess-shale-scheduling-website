@@ -292,6 +292,11 @@ function YearView({
         <div key={month.getMonth()} className="bs-mini-month">
           <h3>{month.toLocaleDateString("en-CA", { month: "long" })}</h3>
           <div className="bs-mini-grid">
+            {WEEKDAYS.map((day) => (
+              <span key={day} className="bs-mini-dow">
+                {day[0]}
+              </span>
+            ))}
             {monthGrid(month).map((date) => {
               const iso = toIsoDate(date);
               if (date.getMonth() !== month.getMonth()) {

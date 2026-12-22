@@ -61,6 +61,13 @@ export const hikes = pgTable("hikes", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const guests = pgTable("guests", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  hikeId: uuid("hike_id").notNull(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+});
+
 export const assignments = pgTable(
   "assignments",
   {

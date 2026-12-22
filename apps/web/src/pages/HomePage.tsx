@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { roleLabel } from "@burgess/shared";
 import { useAuth } from "../auth";
 
@@ -20,19 +19,6 @@ export function HomePage() {
           Signed in as <strong>{user.name}</strong> · {roleLabel(user.role)} ·{" "}
           {user.organization}
         </p>
-        <div className="row">
-          <Link className="button" to="/schedule">
-            This week
-          </Link>
-          <Link className="button" to="/calendar">
-            My calendar
-          </Link>
-          {user.role !== "user" ? (
-            <Link className="button" to="/calendars">
-              All calendars
-            </Link>
-          ) : null}
-        </div>
       </section>
     </>
   );

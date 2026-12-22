@@ -96,9 +96,15 @@ export type AssignmentSummary = {
   role: AssignmentRole;
 };
 
+export type GuestSummary = {
+  name: string;
+  email: string;
+};
+
 export type HikeDetail = HikeSummary & {
   checkfrontCode: string | null;
   assignments: AssignmentSummary[];
+  guests: GuestSummary[];
 };
 
 export type CalendarDay = {

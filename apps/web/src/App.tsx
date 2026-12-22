@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import type { NotificationItem } from "@burgess/shared";
 import { api } from "./api";
 import { useAuth } from "./auth";
@@ -29,6 +29,7 @@ function Guard({
 
 function Shell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [notes, setNotes] = useState<NotificationItem[]>([]);
 
   useEffect(() => {
@@ -49,12 +50,27 @@ function Shell({ children }: { children: React.ReactNode }) {
       <header className="topbar">
         <strong>Burgess Shale schedule</strong>
         <nav className="nav">
-          <Link to="/">Home</Link>
-          <Link to="/schedule">Schedule</Link>
-          <Link to="/calendar">Calendar</Link>
-          {user.role !== "user" ? <Link to="/calendars">Calendars</Link> : null}
-          {user.role !== "user" ? <Link to="/organization">Organization</Link> : null}
-          {user.role === "admin" ? <Link to="/admin">Admin</Link> : null}
+          <button className="nav-item" type="button" onClick={() => navigate("/")}>
+            Home
+          </button>
+          <button className="nav-item" type="button" onClick={() => navigate("/calendar")}>
+            Calendar
+          </button>
+          {user.role !== "user" ? (
+            <button className="nav-item" type="button" onClick={() => navigate("/calendars")}>
+              Calendars
+            </button>
+          ) : null}
+          {user.role !== "user" ? (
+            <button className="nav-item" type="button" onClick={() => navigate("/organization")}>
+              Organization
+            </button>
+          ) : null}
+          {user.role === "admin" ? (
+            <button className="nav-item" type="button" onClick={() => navigate("/admin")}>
+              Admin
+            </button>
+          ) : null}
           <span className="badge">{notes.length} notices</span>
           {notes.length > 0 ? (
             <button
@@ -92,14 +108,7 @@ export function App() {
             </Guard>
           }
         />
-        <Route
-          path="/schedule"
-          element={
-            <Guard>
-              <CalendarPage defaultView="week" />
-            </Guard>
-          }
-        />
+        <Route path="/schedule" element={<Navigate to="/calendar" replace />} />
         <Route
           path="/calendar"
           element={

@@ -33,6 +33,13 @@
   cursor: pointer;
 }
 
+.bs-calendar .bs-mini-day {
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+  line-height: 1;
+}
+
 .bs-calendar button[aria-pressed="true"],
 .bs-calendar button.primary {
   background: #1d4f91;
@@ -82,6 +89,7 @@
 
 .bs-day {
   min-height: 6.2rem;
+  min-width: 0;
   border: 1px solid #c5d5ea;
   border-radius: 0.55rem;
   padding: 0.4rem;
@@ -90,6 +98,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  overflow: hidden;
 }
 
 .bs-day.outside {
@@ -118,33 +127,52 @@
 
 .bs-year-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.bs-mini-month {
+  min-width: 0;
+  overflow: hidden;
 }
 
 .bs-mini-month h3 {
-  margin: 0 0 0.4rem;
-  font-size: 0.95rem;
+  margin: 0 0 0.3rem;
+  font-size: 0.85rem;
 }
 
 .bs-mini-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.15rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.12rem;
+}
+
+.bs-mini-dow {
+  font-size: 0.55rem;
+  text-align: center;
+  color: #3d5d80;
+  font-weight: 700;
 }
 
 .bs-mini-pad,
 .bs-mini-day {
   aspect-ratio: 1;
+  min-width: 0;
 }
 
 .bs-mini-day {
   border-radius: 0.2rem;
   border: none;
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   background: #e7eef7;
   color: #12355b;
   padding: 0;
+}
+
+@media (max-width: 900px) {
+  .bs-year-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .bs-mini-day.blue { background: #4c8eda; color: white; }

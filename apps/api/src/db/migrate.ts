@@ -49,6 +49,13 @@ CREATE TABLE IF NOT EXISTS hikes (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS guests (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  hike_id uuid NOT NULL,
+  name text NOT NULL,
+  email text NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS assignments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   hike_id uuid NOT NULL,

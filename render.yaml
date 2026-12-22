@@ -4,8 +4,8 @@ services:
     runtime: node
     region: oregon
     plan: starter
-    buildCommand: corepack enable && pnpm install && pnpm --filter shared build && pnpm --filter calendar build && pnpm --filter web build && pnpm --filter api build
-    startCommand: corepack enable && pnpm --filter api start
+    buildCommand: corepack pnpm install && corepack pnpm --filter shared build && corepack pnpm --filter calendar build && corepack pnpm --filter web build && corepack pnpm --filter api build
+    startCommand: corepack pnpm --filter api start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -37,8 +37,8 @@ services:
     runtime: node
     region: oregon
     schedule: "0 14 * * *"
-    buildCommand: corepack enable && pnpm install && pnpm --filter shared build && pnpm --filter api build
-    startCommand: corepack enable && pnpm --filter api daily
+    buildCommand: corepack pnpm install && corepack pnpm --filter shared build && corepack pnpm --filter api build
+    startCommand: corepack pnpm --filter api daily
     envVars:
       - key: DATABASE_URL
         sync: false

@@ -41,3 +41,5 @@ To deploy:
 2. Create a Render Blueprint from this repo, or create a Web Service plus Cron Job from `render.yaml`.
 3. Set `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `APP_URL`, and optionally Checkfront and Resend keys.
 4. After the first boot, sign in as the admin and invite the roster.
+
+The live site is [https://burgess-shale-schedule.onrender.com](https://burgess-shale-schedule.onrender.com). The Render web service is on the Free plan until a billing card is added; Starter and the daily cron job both require payment information. Checkfront still uses the stub schedule until API credentials are set.
